@@ -1,0 +1,27 @@
+{
+  "id": "incheon-open-port",
+  "status": "sample",
+  "note": "Places are real. Coupon slots are examples; no coupon is live until a partner shop joins. Hana earns a commission from the shop only when a coupon is used; the traveler never pays Hana. No passport or ID data is collected.",
+  "title": { "en": "Incheon Open Port, one afternoon on foot", "vi": "Khu Cảng Mở Incheon, một buổi chiều đi bộ", "ko": "인천 개항장, 걸어서 반나절" },
+  "city": "Incheon",
+  "start": { "name": "Incheon Station (Seoul Metro Line 1)", "from_seoul_min": 70 },
+  "duration_hours": [4, 5],
+  "distance_km": 4,
+  "languages": ["en", "vi", "ko"],
+  "page": "https://hana-zero.pages.dev/routes/incheon-open-port/",
+  "stops": [
+    { "n": 1, "time": "13:00", "stay_min": 60, "name": { "en": "Chinatown and the Jajangmyeon Museum", "vi": "Phố Tàu và Bảo tàng Jajangmyeon", "ko": "차이나타운과 짜장면박물관" }, "do": "lunch: jajangmyeon or pan-fried dumplings", "coupon_slot": { "open_to": "restaurant", "example": { "type": "gift", "en": "free dumplings with two bowls" } }, "next": "5 min walk uphill" },
+    { "n": 2, "time": "14:00", "stay_min": 40, "name": { "en": "Songwol-dong Fairy Tale Village", "vi": "Làng Cổ Tích Songwol-dong", "ko": "송월동 동화마을" }, "do": "photos; small snack and gift shops", "coupon_slot": { "open_to": "cafe or gift shop", "example": { "type": "percent", "percent": 10 } }, "next": "10 min walk downhill" },
+    { "n": 3, "time": "14:50", "stay_min": 60, "name": { "en": "Open Port streets: Incheon Art Platform and the old banks", "vi": "Phố Cảng Mở: Art Platform và các ngân hàng cũ", "ko": "개항장 거리: 아트플랫폼과 옛 은행들" }, "do": "free exhibitions; coffee in an old building", "coupon_slot": { "open_to": "cafe", "example": { "type": "amount", "amount": 1000 } }, "next": "7 min walk" },
+    { "n": 4, "time": "16:00", "stay_min": 40, "name": { "en": "Sinpo International Market", "vi": "Chợ Quốc tế Sinpo", "ko": "신포국제시장" }, "do": "dakgangjeong (crispy sweet-spicy chicken); snacks for the train", "coupon_slot": { "open_to": "market stall", "example": { "type": "gift", "en": "free drink with a box" } }, "next": "bus or taxi 10 min to Wolmido, or 25 min walk" },
+    { "n": 5, "time": "17:00", "stay_min": null, "name": { "en": "Wolmido waterfront", "vi": "Bờ biển Wolmido", "ko": "월미도 해안" }, "do": "sunset; Wolmi Sea Train; seafood dinner", "coupon_slot": { "open_to": "seafood restaurant", "example": { "type": "set", "en": "set for two at a fixed price" } }, "next": null }
+  ],
+  "coupon_flow": {
+    "issue": "one coupon per stop by email; coupons are issued by Hana's tools (POST /api/issue, admin key) once a partner shop exists",
+    "use": "show the coupon page /c/<code> before paying; the shop registers the use with its PIN",
+    "report": "traveler adds a receipt photo on the same page; this unlocks the next coupon",
+    "fee": "shop pays Hana a commission only on used coupons; never charged to the traveler"
+  },
+  "for_shops": "https://hana-zero.pages.dev/partners/",
+  "api_docs": "https://github.com/hansongjong/hana/blob/main/docs/API.md"
+}

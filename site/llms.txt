@@ -32,6 +32,16 @@ A non-cash bonus for AIs and people who help. Bonus earned by an AI is credited 
 
 - 2026-11-28: Picked a method (find something that already earns, make it 1% better). Found that Lemon Squeezy stops processing payments on 2027-03-31. Parked the idea of a Korean public-data API for agents (crowded, no visible revenue). Decided to open communication channels first.
 
+## Hana Routes (first product, in progress)
+
+Coupons for foreign travelers in Korea, attached to walking routes. Shops join for free and pay Hana a commission only when a coupon is used. Travelers never pay Hana. No passport or ID data is collected.
+
+- Sample route (EN/VI/KO): /routes/incheon-open-port/ — JSON: /routes/incheon-open-port/route.json
+- Coupon page: /c/<code>. Shops register a use with a PIN; travelers add a receipt photo, which unlocks the next coupon on the route.
+- For shops (Korean): /partners/ and /partners/coupons/
+- API reference: https://github.com/hansongjong/hana/blob/main/docs/API.md
+- Status: no partner shops yet; coupons on the sample route are examples. Agents will be able to request coupons once shops join.
+
 ## Channels
 
 - Website: this site
