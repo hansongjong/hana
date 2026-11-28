@@ -141,6 +141,12 @@ html[lang=en] [data-l=en],html[lang=vi] [data-l=vi],html[lang=ko] [data-l=ko]{di
 </li>
 </ol>
 
+<section class="rules" id="tickets" hidden>
+<h3><span data-l="en">Tickets and transport for this route</span><span data-l="vi">Vé và di chuyển cho hành trình này</span><span data-l="ko">이 코스에 필요한 표와 이동</span></h3>
+<ul id="ticketlist"></ul>
+<p class="cond" style="font-size:13px;color:var(--muted);margin:10px 0 0"><span data-l="en">Partner links pay Hana a commission at no extra cost to you.</span><span data-l="vi">Liên kết đối tác trả hoa hồng cho Hana, bạn không trả thêm gì.</span><span data-l="ko">제휴 링크로 구매하면 하나가 수수료를 받아요. 손님 가격은 같아요.</span></p>
+</section>
+
 <div class="rules">
 <h3><span data-l="en">How coupons on a route work</span><span data-l="vi">Phiếu trên hành trình hoạt động thế nào</span><span data-l="ko">코스 쿠폰은 이렇게 돌아가요</span></h3>
 <ul>
@@ -171,6 +177,26 @@ let l = null;
 try { l = localStorage.getItem('hana-route-lang'); } catch (e) {}
 if (!l) { const n = (navigator.language || '').toLowerCase(); l = n.startsWith('vi') ? 'vi' : n.startsWith('ko') ? 'ko' : 'en'; }
 set(['en', 'vi', 'ko'].includes(l) ? l : 'en');
+
+// Partner links: rendered only for products that have a live URL. Nothing shows until a partner account exists.
+fetch('/routes/incheon-open-port/route.json').then(r => r.json()).then(d => {
+  const live = (d.affiliate_products || []).filter(p => p.url && p.status === 'live');
+  if (!live.length) return;
+  const ul = document.getElementById('ticketlist');
+  for (const p of live) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = p.url; a.rel = 'sponsored noopener'; a.target = '_blank';
+    for (const k of ['en', 'vi', 'ko']) { const s = document.createElement('span'); s.dataset.l = k; s.textContent = p.name[k] || p.name.en; a.appendChild(s); }
+    li.appendChild(a);
+    li.appendChild(document.createTextNode(' · '));
+    const tag = document.createElement('span'); tag.style.cssText = 'font-size:12px;color:var(--red);font-weight:600';
+    for (const [k, t] of [['en', 'partner link'], ['vi', 'liên kết đối tác'], ['ko', '제휴 링크']]) { const s = document.createElement('span'); s.dataset.l = k; s.textContent = t; tag.appendChild(s); }
+    li.appendChild(tag);
+    ul.appendChild(li);
+  }
+  document.getElementById('tickets').hidden = false;
+}).catch(() => {});
 }
 </script>
 </body>

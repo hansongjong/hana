@@ -1,0 +1,5 @@
+{
+  "routes": [
+    { "id": "incheon-open-port", "city": "Incheon", "status": "sample", "languages": ["en", "vi", "ko"], "title": { "en": "Incheon Open Port, one afternoon on foot", "vi": "Khu Cảng Mở Incheon, một buổi chiều đi bộ", "ko": "인천 개항장, 걸어서 반나절" }, "page": "/routes/incheon-open-port/", "json": "/routes/incheon-open-port/route.json" }
+  ]
+}

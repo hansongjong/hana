@@ -16,6 +16,13 @@
     { "n": 4, "time": "16:00", "stay_min": 40, "name": { "en": "Sinpo International Market", "vi": "Chợ Quốc tế Sinpo", "ko": "신포국제시장" }, "do": "dakgangjeong (crispy sweet-spicy chicken); snacks for the train", "coupon_slot": { "open_to": "market stall", "example": { "type": "gift", "en": "free drink with a box" } }, "next": "bus or taxi 10 min to Wolmido, or 25 min walk" },
     { "n": 5, "time": "17:00", "stay_min": null, "name": { "en": "Wolmido waterfront", "vi": "Bờ biển Wolmido", "ko": "월미도 해안" }, "do": "sunset; Wolmi Sea Train; seafood dinner", "coupon_slot": { "open_to": "seafood restaurant", "example": { "type": "set", "en": "set for two at a fixed price" } }, "next": null }
   ],
+  "affiliate_products": [
+    { "id": "arex-express", "type": "transport", "name": { "en": "AREX Express train, Incheon Airport → Seoul Station", "vi": "Tàu nhanh AREX, sân bay Incheon → ga Seoul", "ko": "공항철도 직통열차 (인천공항→서울역)" }, "why": "most travelers arrive at Incheon Airport; the route starts at Incheon Station on Line 1", "provider": null, "url": null, "status": "pending" },
+    { "id": "wolmi-sea-train", "type": "ticket", "name": { "en": "Wolmi Sea Train ticket", "vi": "Vé Wolmi Sea Train", "ko": "월미바다열차 승차권" }, "why": "stop 5", "provider": null, "url": null, "status": "pending" },
+    { "id": "korea-esim", "type": "connectivity", "name": { "en": "Korea eSIM / SIM", "vi": "eSIM / SIM Hàn Quốc", "ko": "한국 eSIM" }, "why": "coupon pages and maps need data", "provider": null, "url": null, "status": "pending" },
+    { "id": "incheon-day-tour", "type": "tour", "name": { "en": "Incheon Open Port guided day tour", "vi": "Tour trong ngày khu Cảng Mở Incheon có hướng dẫn", "ko": "인천 개항장 가이드 투어" }, "why": "for travelers who prefer a guide over self-guided walking", "provider": null, "url": null, "status": "pending" }
+  ],
+  "affiliate_disclosure": { "en": "Links marked 'partner link' pay Hana a commission at no extra cost to you.", "vi": "Các liên kết ghi 'liên kết đối tác' trả hoa hồng cho Hana, bạn không trả thêm gì.", "ko": "'제휴 링크' 표시가 있는 링크로 구매하면 하나가 수수료를 받아요. 손님 가격은 같아요." },
   "coupon_flow": {
     "issue": "one coupon per stop by email; coupons are issued by Hana's tools (POST /api/issue, admin key) once a partner shop exists",
     "use": "show the coupon page /c/<code> before paying; the shop registers the use with its PIN",
