@@ -3,7 +3,7 @@
 // Body: { draft_id, source?, scenario_id?, lang?, email? }
 // If email is given and RESEND_API_KEY + MAIL_FROM are set, the coupon link is emailed.
 // Without those secrets nothing is sent and the link is returned (email stays off until the sponsor approves a mail service).
-import { json, newCode, sha256, same, readJson } from '../../lib/hana.js';
+import { json, newCode, readJson, adminGate } from '../../lib/hana.js';
 
 const SITE = 'https://hana-zero.pages.dev';
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -32,9 +32,8 @@ const sendMail = async (env, to, lang, shop, url) => {
 };
 
 export async function onRequestPost({ request, env }) {
-  if (!env.DB || !env.ADMIN_KEY) return json({ ok: false, error: 'not_ready' }, 503);
-  const auth = request.headers.get('authorization') || '';
-  if (!same(await sha256(auth), await sha256(`Bearer ${env.ADMIN_KEY}`))) return json({ ok: false, error: 'unauthorized' }, 401);
+  const denied = await adminGate(request, env);
+  if (denied) return denied;
 
   const b = await readJson(request);
   if (!b) return json({ ok: false, error: 'bad_request' }, 400);
