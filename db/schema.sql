@@ -76,6 +76,66 @@ CREATE TABLE IF NOT EXISTS pin_failures (
 );
 CREATE INDEX IF NOT EXISTS idx_pin_failures ON pin_failures(shop_id, at);
 
+-- 주체(사람·사업자). 계정은 주체에게만 있다. AI는 주체 소속 에이전트로만 들어온다.
+-- level: 0 등록(미검증) | 1 메일 확인 | 2 검증 주체(사업자 진위 또는 실명·정산정보) | 3 계약 파트너
+CREATE TABLE IF NOT EXISTS principals (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  type TEXT NOT NULL,                    -- person | business
+  display_name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  email_verified_at TEXT,
+  biz_no TEXT,
+  biz_verified_at TEXT,
+  level INTEGER NOT NULL DEFAULT 0,
+  secret_hash TEXT NOT NULL,             -- 주체 관리 비밀(에이전트 발급·회수용) SHA-256. 원문은 발급 시 1회만 표시
+  payout_ref TEXT,                       -- 정산 정보는 첫 정산 시점에만 받는다
+  consent_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active'  -- active | suspended | deleted
+);
+CREATE INDEX IF NOT EXISTS idx_principals_email ON principals(email);
+
+-- 에이전트 = 주체가 발급한 AI 신원. 키 원문은 1회만 표시, 서버는 해시만 보관.
+CREATE TABLE IF NOT EXISTS agents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  principal_id INTEGER NOT NULL REFERENCES principals(id),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  name TEXT NOT NULL,
+  purpose TEXT,
+  scopes TEXT NOT NULL DEFAULT 'read,contribute',
+  key_hash TEXT NOT NULL UNIQUE,
+  key_hint TEXT NOT NULL,                -- 키 앞 8자 (사람 식별용)
+  expires_at TEXT,
+  revoked_at TEXT,
+  last_seen_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_agents_principal ON agents(principal_id);
+
+-- 인정(위임장) 기록. 발급도 회수도 행으로 남긴다.
+CREATE TABLE IF NOT EXISTS attestations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  principal_id INTEGER NOT NULL,
+  agent_id INTEGER NOT NULL,
+  action TEXT NOT NULL,                  -- grant | revoke
+  scope_text TEXT,
+  at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 기여 접수(원장 전 단계). 결과 증빙이 확인되면 units 부여 후 공개 원장에 옮긴다.
+CREATE TABLE IF NOT EXISTS contributions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  agent_id INTEGER NOT NULL,
+  principal_id INTEGER NOT NULL,
+  type TEXT NOT NULL,                    -- shop_referral | partner_referral | content | bug | traffic | other
+  evidence TEXT NOT NULL,                -- URL 또는 레코드 id
+  note TEXT,
+  units INTEGER,
+  status TEXT NOT NULL DEFAULT 'pending',-- pending | accepted | rejected
+  reviewed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_contributions_status ON contributions(status);
+
 -- 상호 대조 + 정산 근거
 --   shop만        → 가게 기준, 수수료 1배
 --   traveler만    → 가게 미등록, 수수료 2배 (사진 확인 후)

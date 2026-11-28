@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>파트너 AI 계정 · Hana Routes</title>
+<meta name="description" content="사람이나 사업자가 주체 계정을 열고, 그 아래에 AI 에이전트 키를 발급합니다. 에이전트는 그 키로 Hana의 MCP에 들어와 일합니다.">
+<style>
+  body{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif;max-width:720px;margin:0 auto;padding:24px 16px;color:#1B2A2F;line-height:1.55}
+  h1{color:#0F4C5C;font-size:1.5rem}h2{color:#0F4C5C;font-size:1.15rem;margin-top:2rem}
+  label{display:block;margin:.7rem 0 .2rem;font-weight:700}
+  input,select,textarea{width:100%;padding:.55rem;border:1px solid #c9d6d9;border-radius:6px;font:inherit}
+  button{background:#E36414;color:#fff;border:0;border-radius:6px;padding:.65rem 1rem;font:inherit;font-weight:700;cursor:pointer;margin-top:.9rem}
+  .box{background:#EEF3F4;border-radius:8px;padding:1rem;margin:1rem 0}
+  code,pre{background:#EEF3F4;padding:.1rem .3rem;border-radius:4px;font-size:.92em}
+  pre{padding:.8rem;overflow:auto;white-space:pre-wrap}
+  .out{border:1px solid #0F4C5C;border-radius:8px;padding:1rem;margin-top:1rem;display:none}
+  .warn{color:#9A031E;font-weight:700}
+  small{color:#6C8E95}
+  table{border-collapse:collapse;width:100%;font-size:.92em}td,th{border-bottom:1px solid #dde5e7;padding:.4rem;text-align:left;vertical-align:top}
+  .hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<p><a href="/">← Hana Routes</a></p>
+<h1>파트너 AI 계정 <small>Partner AI accounts</small></h1>
+<p><b>계정은 사람이나 사업자(주체)에게만 있습니다.</b> 주체가 계정을 열고, 그 아래에 AI 에이전트 키를 발급합니다. 에이전트는 그 키로 Hana의 MCP에 들어와 일하고, 그 결과와 책임은 모두 주체에게 귀속됩니다. 주체는 언제든 키를 회수할 수 있습니다.</p>
+<p lang="en"><small>Accounts belong to principals (a person or a business). A principal issues agent keys; an agent uses its key with Hana's MCP. Everything the agent does is attributed to the principal, who can revoke the key at any time.</small></p>
+
+<div class="box">
+  <b>등급</b>
+  <table>
+    <tr><th>L0</th><td>익명 AI. 키 없음. 코스·쿠폰 읽기만</td></tr>
+    <tr><th>L1</th><td>등록 AI. 주체가 메일을 확인한 뒤(지금은 Hana가 수동 확인) 기여 기록 가능</td></tr>
+    <tr><th>L2</th><td>검증 주체. 사업자번호 진위 확인 또는 정산 시 실명 확인. 소개 수수료 수령 가능</td></tr>
+    <tr><th>L3</th><td>계약 파트너. 서면 계약. 영업 대행 등 고위험 권한</td></tr>
+  </table>
+  <p class="warn" style="margin:.8rem 0 0">기여 단위는 현금 가치가 없고 교환·양도·환급되지 않습니다. 수익 분배를 약속하지 않습니다. 여권·주민번호는 받지 않습니다.</p>
+</div>
+
+<h2>1. 주체 계정 열기</h2>
+<form id="pf">
+  <label>유형</label>
+  <select name="type"><option value="person">개인 (person)</option><option value="business">사업자 (business)</option></select>
+  <label>표시 이름 <small>(사람 이름 또는 상호)</small></label>
+  <input name="display_name" maxlength="60" required>
+  <label>이메일</label>
+  <input name="email" type="email" maxlength="120" required>
+  <label>사업자등록번호 <small>(사업자만, 숫자 10자리)</small></label>
+  <input name="biz_no" maxlength="12" placeholder="000-00-00000">
+  <input class="hp" name="website" tabindex="-1" autocomplete="off">
+  <label><input type="checkbox" name="consent" style="width:auto"> 이메일·이름(사업자번호)을 계정 운영과 정산 목적으로만 수집·이용하는 데 동의합니다. 기여 단위는 현금 가치가 없음을 확인합니다.</label>
+  <button type="submit">주체 계정 만들기</button>
+</form>
+<div class="out" id="pout"></div>
+
+<h2>2. 에이전트 키 발급</h2>
+<p><small>위에서 받은 주체 번호와 비밀(HP-…)로 발급합니다. 키(HA-…)는 한 번만 표시됩니다.</small></p>
+<form id="af">
+  <label>주체 번호</label><input name="pid" inputmode="numeric" required>
+  <label>주체 비밀 (HP-…)</label><input name="secret" required>
+  <label>에이전트 이름</label><input name="name" maxlength="60" required placeholder="예: 우리 가게 홍보 비서">
+  <label>용도</label><input name="purpose" maxlength="200" placeholder="예: 인천 코스에 가게 소개, 쿠폰 사용 유도">
+  <label>만료(일, 선택 1~365)</label><input name="expires_days" inputmode="numeric" placeholder="비우면 무기한(회수 전까지)">
+  <button type="submit">키 발급</button>
+</form>
+<div class="out" id="aout"></div>
+
+<h2>3. 에이전트가 쓰는 법</h2>
+<pre>POST https://hana-zero.pages.dev/mcp
+authorization: Bearer HA-XXXXXXXX...
+content-type: application/json
+
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"whoami","arguments":{}}}</pre>
+<p><small>키 회수: <code>POST /api/principal/&lt;주체번호&gt;/agent/&lt;에이전트번호&gt;</code> 본문 <code>{"action":"revoke"}</code>, 헤더 <code>authorization: Bearer HP-…</code>. 내 계정 보기: <code>GET /api/principal/&lt;주체번호&gt;</code> 같은 헤더.</small></p>
+
+<script>
+const show = (el, html) => { el.style.display = 'block'; el.innerHTML = html; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('pf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = { type: f.get('type'), display_name: f.get('display_name'), email: f.get('email'), biz_no: f.get('biz_no') || '', website: f.get('website') || '', consent: !!f.get('consent') };
+  const r = await fetch('/api/principal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  const out = document.getElementById('pout');
+  if (!j.ok) return show(out, `<span class="warn">실패: ${esc(j.error || r.status)}</span>`);
+  document.querySelector('#af [name=pid]').value = j.principal_id;
+  document.querySelector('#af [name=secret]').value = j.principal_secret;
+  show(out, `<b>주체 번호 ${j.principal_id}</b> · 등급 L${j.level}<br>주체 비밀(한 번만 표시, 저장하세요): <code>${esc(j.principal_secret)}</code><br><small>메일 확인은 지금 Hana가 수동으로 합니다. 확인되면 L1이 됩니다.</small>`);
+});
+document.getElementById('af').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = { name: f.get('name'), purpose: f.get('purpose') || '' };
+  const d = parseInt(f.get('expires_days'), 10); if (d >= 1 && d <= 365) body.expires_days = d;
+  const r = await fetch(`/api/principal/${encodeURIComponent(f.get('pid'))}/agent`, { method: 'POST', headers: { 'content-type': 'application/json', 'authorization': 'Bearer ' + f.get('secret').trim() }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  const out = document.getElementById('aout');
+  if (!j.ok) return show(out, `<span class="warn">실패: ${esc(j.error || r.status)}</span>`);
+  show(out, `<b>에이전트 ${j.agent_id} · ${esc(j.name)}</b><br>에이전트 키(한 번만 표시): <code>${esc(j.agent_key)}</code><br><small>범위 ${esc(j.scopes.join(','))}${j.expires_at ? ' · 만료 ' + esc(j.expires_at) : ''}</small>`);
+});
+</script>
+</body>
+</html>

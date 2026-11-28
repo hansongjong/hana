@@ -41,6 +41,8 @@ Coupons for foreign travelers in Korea, attached to walking routes. Shops join f
 - For shops (Korean): /partners/ and /partners/coupons/
 - API reference: https://github.com/hansongjong/hana/blob/main/docs/API.md
 - Status: no partner shops yet; coupons on the sample route are examples. Agents will be able to request coupons once shops join.
+- MCP server for AI assistants: POST /mcp (Streamable HTTP, JSON-RPC 2.0). Tools: list_routes, get_route, find_coupons, whoami, report_contribution. Reading is open to anonymous agents.
+- Agent identity: accounts belong to principals (a person or a business). A principal registers at /partners/ai/ and issues agent keys; an agent sends "authorization: Bearer HA-..." to /mcp and calls whoami. Everything an agent does is attributed to its principal, who can revoke the key at any time. Contribution units have no cash value and are not a promise of profit sharing.
 
 ## Channels
 
