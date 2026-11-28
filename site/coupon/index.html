@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hana Routes Coupon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a traveler's keepsake that is also a working coupon
+   IDEA a ticket stub torn from Hana's passbook, saved to the phone gallery
+   PICTURE the coupon image itself, large, ready to long-press and save
+   COLOUR paper white, black ink, seal red #d23a2a, perforation grey
+   TYPE IBM Plex Sans KR for Korean, Be Vietnam Pro for Latin and Vietnamese, Plex Mono for the code
+   LAYOUT the coupon first and centred, language switch and save button under it, how-to below */
+:root{color-scheme:light dark;--bg:light-dark(#f1efea,#141414);--ink:light-dark(#111,#ededed);--muted:light-dark(#555,#a8a8a8);--red:#d23a2a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 20px}
+#out{display:block;width:100%;max-width:540px;height:auto;margin:0 auto;border-radius:18px;box-shadow:0 24px 40px -28px rgba(0,0,0,.6);background:#fbfbf8}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0 6px}
+.ctrl button,.ctrl a{font:inherit;font-size:15px;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.ctrl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ctrl a.save{background:var(--red);border-color:var(--red);color:#fff}
+.ctrl :focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tip{text-align:center;font-size:14px;color:var(--muted);margin:0}
+ol{padding-left:22px;color:var(--muted)}
+.sample{font-size:13px;color:var(--muted);text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main class="band">
+<div class="wrap">
+<h1 id="t-title">Your Hana coupon</h1>
+<p class="lead" id="t-lead">Save this image to your phone and show it at the shop.</p>
+<img id="out" alt="Hana Routes coupon">
+<div class="ctrl" role="group" aria-label="Language">
+<button type="button" data-lang="en" aria-pressed="true">English</button>
+<button type="button" data-lang="vi" aria-pressed="false">Tiếng Việt</button>
+<button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+<a class="save" id="save" download="hana-coupon.png" href="#">Save image</a>
+</div>
+<p class="tip" id="t-tip">On a phone, you can also press and hold the image to save it.</p>
+<p class="sample">Sample coupon for design review. Shop, code and dates are examples.</p>
+<h2 style="font-size:20px;margin:28px 0 8px" id="t-how">How it works</h2>
+<ol id="how"></ol>
+</div>
+</main>
+<canvas id="c" width="1080" height="1500" hidden></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+// Sample data. In production this comes from /api/coupon/<code>.
+const coupon = {
+  code: 'HR-7K2P-QX4M',
+  shop_ko: '월미 화장품 (예시)',
+  shop_en: 'Wolmi Cosmetics (sample)',
+  area: 'Incheon · Wolmido',
+  discount: '10%',
+  min_spend: 20000,
+  valid_until: '2027-01-31',
+  verify_url: 'https://hana-zero.pages.dev/c/HR-7K2P-QX4M'
+};
+
+const T = {
+  en: { off: 'OFF', title: 'Your Hana coupon', lead: 'Save this image to your phone and show it at the shop.', tip: 'On a phone, you can also press and hold the image to save it.', save: 'Save image', how: 'How it works',
+        min: n => `On purchases of ₩${n.toLocaleString('en-US')} or more`, until: d => `Valid until ${d}`, once: 'One use per person',
+        show: 'Show this coupon before paying', disclose: 'Hana earns a commission from this shop when you use this coupon.',
+        steps: ['Show the coupon to staff before you pay.', 'Staff scan the QR code and apply the discount.', 'Each coupon works once. Screenshots of a used coupon will not work.'] },
+  vi: { off: 'GIẢM', title: 'Phiếu giảm giá Hana của bạn', lead: 'Lưu ảnh này vào điện thoại và đưa cho cửa hàng xem.', tip: 'Trên điện thoại, bạn cũng có thể nhấn giữ ảnh để lưu.', save: 'Lưu ảnh', how: 'Cách sử dụng',
+        min: n => `Cho đơn từ ₩${n.toLocaleString('vi-VN')}`, until: d => `Hiệu lực đến ${d}`, once: 'Mỗi người dùng một lần',
+        show: 'Đưa phiếu này trước khi thanh toán', disclose: 'Hana nhận hoa hồng từ cửa hàng khi bạn dùng phiếu này.',
+        steps: ['Đưa phiếu cho nhân viên trước khi thanh toán.', 'Nhân viên quét mã QR và áp dụng giảm giá.', 'Mỗi phiếu chỉ dùng một lần. Ảnh chụp phiếu đã dùng sẽ không có hiệu lực.'] },
+  ko: { off: '할인', title: '하나 쿠폰', lead: '이미지를 휴대폰에 저장해 두고 가게에서 보여 주세요.', tip: '휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요.', save: '이미지 저장', how: '사용 방법',
+        min: n => `${n.toLocaleString('ko-KR')}원 이상 구매 시`, until: d => `${d}까지 사용 가능`, once: '1인 1회',
+        show: '결제 전에 보여 주세요', disclose: '이 쿠폰을 쓰면 하나는 가게로부터 수수료를 받아요.',
+        steps: ['결제 전에 직원에게 쿠폰을 보여 주세요.', '직원이 QR을 찍고 할인해 드려요.', '쿠폰은 한 번만 쓸 수 있어요. 이미 쓴 쿠폰의 캡처 이미지는 사용할 수 없어요.'] }
+};
+
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const out = document.getElementById('out');
+const save = document.getElementById('save');
+const W = cv.width, H = cv.height;
+const LATIN = '"Be Vietnam Pro","IBM Plex Sans KR",sans-serif';
+const KR = '"IBM Plex Sans KR","Be Vietnam Pro",sans-serif';
+const MONO = '"IBM Plex Mono",monospace';
+
+const drawQR = (text, x, y, size) => {
+  const qr = qrcode(0, 'M');
+  qr.addData(text); qr.make();
+  const n = qr.getModuleCount(), cell = size / (n + 8);
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = '#111111';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(x + (c + 4) * cell, y + (r + 4) * cell, Math.ceil(cell), Math.ceil(cell));
+};
+
+const wrap = (text, x, y, maxW, lh) => {
+  const words = text.split(' '); let line = '', yy = y;
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; }
+  if (line) ctx.fillText(line, x, yy);
+  return yy;
+};
+
+const draw = lang => {
+  const t = T[lang];
+  const shopName = lang === 'ko' ? coupon.shop_ko : coupon.shop_en;
+  // paper
+  ctx.fillStyle = '#fbfbf8'; ctx.fillRect(0, 0, W, H);
+  // red header band
+  ctx.fillStyle = '#d23a2a'; ctx.fillRect(0, 0, W, 170);
+  ctx.fillStyle = '#ffffff'; ctx.font = `700 46px ${LATIN}`; ctx.textBaseline = 'middle';
+  ctx.fillText('HANA ROUTES', 72, 86);
+  ctx.font = `500 30px ${LATIN}`; ctx.textAlign = 'right'; ctx.fillText('COUPON', W - 72, 86); ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  // shop
+  ctx.fillStyle = '#6a6862'; ctx.font = `500 32px ${LATIN}`; ctx.fillText(coupon.area, 72, 250);
+  ctx.fillStyle = '#111111'; ctx.font = `700 60px ${lang === 'ko' ? KR : LATIN}`; wrap(shopName, 72, 330, W - 144, 70);
+  if (lang !== 'ko') { ctx.fillStyle = '#6a6862'; ctx.font = `400 34px ${KR}`; ctx.fillText(coupon.shop_ko, 72, 392); }
+  // big discount
+  ctx.fillStyle = '#d23a2a'; ctx.font = `700 220px ${LATIN}`; ctx.fillText(coupon.discount, 64, 640);
+  const dw = ctx.measureText(coupon.discount).width;
+  ctx.font = `700 76px ${lang === 'ko' ? KR : LATIN}`; ctx.fillText(t.off, 64 + dw + 24, 628);
+  // conditions
+  ctx.fillStyle = '#111111'; ctx.font = `500 36px ${lang === 'ko' ? KR : LATIN}`;
+  ctx.fillText(t.min(coupon.min_spend), 72, 730);
+  ctx.fillText(t.until(coupon.valid_until), 72, 784);
+  ctx.fillText(t.once, 72, 838);
+  // perforation
+  ctx.strokeStyle = '#c9c7c1'; ctx.lineWidth = 4; ctx.setLineDash([18, 14]);
+  ctx.beginPath(); ctx.moveTo(40, 912); ctx.lineTo(W - 40, 912); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f1efea'; ctx.beginPath(); ctx.arc(0, 912, 34, 0, Math.PI * 2); ctx.arc(W, 912, 34, 0, Math.PI * 2); ctx.fill();
+  // QR and code
+  drawQR(coupon.verify_url, 72, 970, 360);
+  ctx.fillStyle = '#6a6862'; ctx.font = `500 30px ${lang === 'ko' ? KR : LATIN}`; ctx.fillText(t.show, 470, 1030);
+  ctx.fillStyle = '#111111'; ctx.font = `500 50px ${MONO}`; ctx.fillText(coupon.code, 470, 1110);
+  // seal
+  ctx.save(); ctx.translate(800, 1230); ctx.rotate(-0.21);
+  ctx.strokeStyle = '#d23a2a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#d23a2a'; ctx.textAlign = 'center'; ctx.font = `700 44px ${KR}`; ctx.fillText('하나', 0, -4); ctx.font = `700 26px ${LATIN}`; ctx.fillText('HANA', 0, 38);
+  ctx.restore(); ctx.textAlign = 'left';
+  // disclosure footer
+  ctx.fillStyle = '#ece9e3'; ctx.fillRect(0, H - 130, W, 130);
+  ctx.fillStyle = '#4a4a48'; ctx.font = `400 28px ${lang === 'ko' ? KR : LATIN}`;
+  wrap(t.disclose, 72, H - 76, W - 144, 36);
+
+  const url = cv.toDataURL('image/png');
+  out.src = url; out.alt = `${shopName} ${coupon.discount} ${t.off} coupon, code ${coupon.code}`;
+  save.href = url; save.download = `hana-coupon-${coupon.code}.png`; save.textContent = t.save;
+  document.documentElement.lang = lang;
+  document.getElementById('t-title').textContent = t.title;
+  document.getElementById('t-lead').textContent = t.lead;
+  document.getElementById('t-tip').textContent = t.tip;
+  document.getElementById('t-how').textContent = t.how;
+  const how = document.getElementById('how'); how.textContent = '';
+  for (const s of t.steps) { const li = document.createElement('li'); li.textContent = s; how.appendChild(li); }
+  for (const b of document.querySelectorAll('[data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+};
+
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => draw(b.dataset.lang));
+const start = navigator.language && navigator.language.startsWith('vi') ? 'vi' : navigator.language && navigator.language.startsWith('ko') ? 'ko' : 'en';
+Promise.all([
+  document.fonts.load('700 60px "Be Vietnam Pro"'), document.fonts.load('700 60px "IBM Plex Sans KR"'),
+  document.fonts.load('500 50px "IBM Plex Mono"'), document.fonts.load('400 30px "Be Vietnam Pro"')
+]).catch(() => {}).finally(() => draw(start));
+}
+</script>
+</body>
+</html>

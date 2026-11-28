@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하나 쿠폰 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a shop owner, plain words, no jargon
+   IDEA a coupon print shop counter: pick a stock design, fill the blanks, see the proof
+   PICTURE the live coupon proof, updating as the owner types, beside the form
+   COLOUR white, black ink, seal red #d23a2a, light grey panels
+   TYPE IBM Plex Sans KR for the tool, Be Vietnam Pro on the coupon's Latin text, Plex Mono for codes
+   LAYOUT laptop: templates row on top, form left, sticky proof right; phone: templates, proof, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111,#ededed);--muted:light-dark(#555,#a8a8a8);--red:light-dark(#d23a2a,#ef5a48);--rule:light-dark(#d4dbe1,#34393e);--panel:light-dark(#f3f3f1,#1b1b1b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font-weight:700;font-size:19px;text-decoration:none;color:inherit;display:flex;gap:10px;align-items:center}
+.seal-s{width:28px;height:28px;border-radius:50%;border:2px solid var(--red);color:var(--red);display:grid;place-items:center;font-size:11px;font-weight:700}
+nav a.back{color:var(--muted);text-decoration:none;font-size:15px;padding:10px 0}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--muted);margin:0 0 22px;max-width:44em}
+.tpls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5em),1fr));gap:10px;margin-bottom:26px}
+.tpl{font:inherit;text-align:left;border:2px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.tpl b{display:block;font-size:16px}
+.tpl span{font-size:13px;color:var(--muted)}
+.tpl[aria-pressed=true]{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.tpl:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visible,.lang button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{background:var(--panel);border-radius:14px;padding:clamp(16px,2.5vw,26px)}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:11px 13px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hide{display:none}
+.proof{position:sticky;top:16px}
+#out{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 20px 36px -26px rgba(0,0,0,.6);background:#fbfbf8}
+.lang{display:flex;gap:8px;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+.lang button{font:inherit;font-size:14px;min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:inherit;font-weight:500;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+.check{font-size:14px;color:var(--muted);margin:8px 0 0}
+#warn{margin:10px 0 0;padding:12px 14px;border-radius:10px;background:light-dark(#fbeae7,#2e1d1a);display:none;font-size:14px}
+#warn.on{display:block}
+#msg{margin-top:12px;font-size:15px}
+.cost{margin-top:14px;font-size:14px;color:var(--muted)}
+.cost b{color:var(--ink);font-family:"IBM Plex Mono",monospace;font-weight:500}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.proof{position:static;order:-1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band" style="padding-block:0"><div class="wrap">
+<nav><a class="brand" href="/partners/"><span class="seal-s">하나</span>쿠폰 만들기</a><a class="back" href="/partners/">사장님 안내로</a></nav>
+</div></div>
+
+<main class="band" style="padding-top:8px">
+<div class="wrap">
+<h1>우리 가게 쿠폰 만들기</h1>
+<p class="lead">많이 쓰는 쿠폰을 골라 숫자만 바꾸세요. 오른쪽 쿠폰이 바로 바뀌어요. 외국어 문구와 수수료 고지는 하나가 자동으로 넣어요. 만든 쿠폰은 하나가 확인한 뒤 발행해요.</p>
+
+<div class="tpls" role="group" aria-label="쿠폰 종류" id="tpls"></div>
+
+<div class="grid">
+<form class="panel" id="f" novalidate>
+<label for="shop_ko">가게 이름 (한국어) *<input id="shop_ko" name="shop_ko" required maxlength="40" value="월미 화장품"></label>
+<label for="shop_en">가게 이름 (영어)<input id="shop_en" name="shop_en" maxlength="40" value="Wolmi Cosmetics" placeholder="비워 두시면 하나가 만들어 드려요"></label>
+<label for="area">지역<input id="area" name="area" maxlength="40" value="Incheon · Wolmido"></label>
+
+<div id="f-percent"><label for="percent">할인율 (%)<input id="percent" name="percent" type="number" min="1" max="70" step="1" value="10"></label></div>
+<div id="f-amount" class="hide"><label for="amount">할인 금액 (원)<input id="amount" name="amount" type="number" min="500" max="200000" step="500" value="3000"></label></div>
+<div id="f-gift" class="hide"><label for="gift_ko">증정품 (한국어)<input id="gift_ko" name="gift_ko" maxlength="40" value="시트 마스크 1장"></label><label for="gift_en">증정품 (영어)<input id="gift_en" name="gift_en" maxlength="40" value="1 sheet mask" placeholder="비워 두시면 하나가 만들어 드려요"></label></div>
+<div id="f-bogo" class="hide"><label for="bogo_ko">1+1 대상 (한국어)<input id="bogo_ko" name="bogo_ko" maxlength="40" value="아메리카노"></label><label for="bogo_en">1+1 대상 (영어)<input id="bogo_en" name="bogo_en" maxlength="40" value="Americano"></label></div>
+<div id="f-set" class="hide"><div class="row"><label for="set_ko">세트 이름 (한국어)<input id="set_ko" name="set_ko" maxlength="40" value="한복 1시간 체험"></label><label for="set_en">세트 이름 (영어)<input id="set_en" name="set_en" maxlength="40" value="1-hour hanbok experience"></label></div><div class="row"><label for="set_regular">원래 가격 (원)<input id="set_regular" name="set_regular" type="number" min="1000" step="1000" value="30000"></label><label for="set_price">쿠폰 가격 (원)<input id="set_price" name="set_price" type="number" min="1000" step="1000" value="25000"></label></div></div>
+<div id="f-time" class="hide"><div class="row"><label for="time_from">시작 시각<input id="time_from" name="time_from" type="time" value="14:00"></label><label for="time_to">끝 시각<input id="time_to" name="time_to" type="time" value="17:00"></label></div></div>
+
+<div class="row">
+<label for="min_spend">최소 결제 금액 (원)<input id="min_spend" name="min_spend" type="number" min="0" step="1000" value="20000"></label>
+<label for="valid_until">유효기간<input id="valid_until" name="valid_until" type="date" value="2027-01-31"></label>
+</div>
+<div class="row">
+<label for="limit">발행 수량<input id="limit" name="limit" type="number" min="1" max="10000" step="1" value="100"></label>
+<label for="commission">하나 수수료 (결제액의 %)<input id="commission" name="commission" type="number" min="1" max="30" step="1" value="10"></label>
+</div>
+<label for="excluded">제외 상품이나 추가 조건<textarea id="excluded" name="excluded" maxlength="300" placeholder="예: 세일 상품 제외, 다른 쿠폰과 함께 사용 불가"></textarea></label>
+<p class="check">모든 쿠폰은 1인 1회예요. 할인 전 가격은 실제로 받는 정상 가격이어야 해요.</p>
+<div id="warn" role="alert"></div>
+<div class="cost" id="cost"></div>
+<p style="margin:18px 0 0"><button class="btn" type="submit">하나에게 확인 요청</button></p>
+<div id="msg" role="status" aria-live="polite"></div>
+</form>
+
+<div class="proof">
+<img id="out" alt="쿠폰 미리보기">
+<div class="lang" role="group" aria-label="미리보기 언어">
+<button type="button" data-lang="en" aria-pressed="true">English</button>
+<button type="button" data-lang="vi" aria-pressed="false">Tiếng Việt</button>
+<button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+</div>
+<p class="check" style="text-align:center">미리보기예요. 베트남어 문구는 하나가 발행 전에 다듬어요.</p>
+</div>
+</div>
+</div>
+</main>
+<canvas id="c" width="1080" height="1500" hidden></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const TEMPLATES = [
+  { id: 'percent', ko: '% 할인', sub: '가장 많이 써요', field: 'f-percent' },
+  { id: 'amount', ko: '금액 할인', sub: '예: 3,000원 할인', field: 'f-amount' },
+  { id: 'gift', ko: '사은품 증정', sub: '구매 시 선물', field: 'f-gift' },
+  { id: 'bogo', ko: '1+1', sub: '카페·음식점', field: 'f-bogo' },
+  { id: 'set', ko: '세트 특가', sub: '체험·코스', field: 'f-set' },
+  { id: 'time', ko: '시간대 할인', sub: '한가한 시간 손님', field: 'f-time' }
+];
+const won = (n, l) => '₩' + Number(n || 0).toLocaleString(l === 'vi' ? 'vi-VN' : l === 'ko' ? 'ko-KR' : 'en-US');
+const L = {
+  en: { off: 'OFF', min: n => `On purchases of ${won(n,'en')} or more`, until: d => `Valid until ${d}`, once: 'One use per person', show: 'Show this coupon before paying', disclose: 'Hana earns a commission from this shop when you use this coupon.', free: 'FREE GIFT', bogo: '1+1', set: 'SET PRICE', hours: (a,b) => `Between ${a} and ${b}` },
+  vi: { off: 'GIẢM', min: n => `Cho đơn từ ${won(n,'vi')}`, until: d => `Hiệu lực đến ${d}`, once: 'Mỗi người dùng một lần', show: 'Đưa phiếu này trước khi thanh toán', disclose: 'Hana nhận hoa hồng từ cửa hàng khi bạn dùng phiếu này.', free: 'QUÀ TẶNG', bogo: 'MUA 1 TẶNG 1', set: 'GIÁ COMBO', hours: (a,b) => `Từ ${a} đến ${b}` },
+  ko: { off: '할인', min: n => `${Number(n||0).toLocaleString('ko-KR')}원 이상 구매 시`, until: d => `${d}까지 사용 가능`, once: '1인 1회', show: '결제 전에 보여 주세요', disclose: '이 쿠폰을 쓰면 하나는 가게로부터 수수료를 받아요.', free: '증정', bogo: '1+1', set: '세트 특가', hours: (a,b) => `${a}~${b} 사이` }
+};
+let type = 'percent', lang = 'en';
+const $ = id => document.getElementById(id);
+const v = id => $(id).value.trim();
+const num = id => Number($(id).value || 0);
+
+const tpls = $('tpls');
+tpls.innerHTML = TEMPLATES.map(t => `<button type="button" class="tpl" data-t="${t.id}" aria-pressed="${t.id === type}"><b>${t.ko}</b><span>${t.sub}</span></button>`).join('');
+tpls.addEventListener('click', e => { const b = e.target.closest('.tpl'); if (!b) return; type = b.dataset.t; for (const x of tpls.children) x.setAttribute('aria-pressed', String(x.dataset.t === type)); for (const t of TEMPLATES) $(t.field).classList.toggle('hide', t.id !== type); draw(); });
+
+const cv = $('c'), ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+const LATIN = '"Be Vietnam Pro","IBM Plex Sans KR",sans-serif', KR = '"IBM Plex Sans KR","Be Vietnam Pro",sans-serif', MONO = '"IBM Plex Mono",monospace';
+const face = () => lang === 'ko' ? KR : LATIN;
+const wrap = (text, x, y, maxW, lh) => { const words = String(text).split(' '); let line = '', yy = y; for (const w of words) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { ctx.fillText(line, x, yy); line = w; yy += lh; } else line = t; } if (line) ctx.fillText(line, x, yy); return yy; };
+const fit = (text, maxW, start, min, weight, fam) => { let s = start; do { ctx.font = `${weight} ${s}px ${fam}`; if (ctx.measureText(text).width <= maxW) break; s -= 6; } while (s > min); return s; };
+const qrDraw = (text, x, y, size) => { const q = qrcode(0, 'M'); q.addData(text); q.make(); const n = q.getModuleCount(), c = size / (n + 8); ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size); ctx.fillStyle = '#111'; for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) ctx.fillRect(x + (k + 4) * c, y + (r + 4) * c, Math.ceil(c), Math.ceil(c)); };
+
+const headline = () => {
+  const t = L[lang];
+  const pick = (ko, en) => lang === 'ko' ? (ko || en) : (en || ko);
+  if (type === 'percent') return { big: `${num('percent')}%`, small: t.off, line: '' };
+  if (type === 'amount') return { big: won(num('amount'), lang), small: t.off, line: '' };
+  if (type === 'gift') return { big: t.free, small: '', line: pick(v('gift_ko'), v('gift_en')) };
+  if (type === 'bogo') return { big: t.bogo, small: '', line: pick(v('bogo_ko'), v('bogo_en')) };
+  if (type === 'set') return { big: won(num('set_price'), lang), small: t.set, line: `${pick(v('set_ko'), v('set_en'))} · ${won(num('set_regular'), lang)} → ${won(num('set_price'), lang)}` };
+  return { big: `${num('percent')}%`, small: t.off, line: t.hours(v('time_from'), v('time_to')) };
+};
+
+const check = () => {
+  const w = [];
+  if (type === 'set' && num('set_price') >= num('set_regular')) w.push('쿠폰 가격이 원래 가격보다 낮아야 해요.');
+  if ((type === 'percent' || type === 'time') && num('percent') > 50) w.push('할인율이 50%를 넘어요. 정상 가격을 부풀린 할인으로 보이면 표시광고법 문제가 될 수 있어요. 실제 판매 가격 기준인지 확인해 주세요.');
+  if (num('commission') > 20) w.push('수수료가 20%를 넘어요. 할인과 합쳐 가게 부담이 너무 크지 않은지 확인해 주세요.');
+  if (!v('shop_ko')) w.push('가게 이름을 적어 주세요.');
+  $('warn').className = w.length ? 'on' : ''; $('warn').textContent = w.join(' ');
+  return w;
+};
+
+const cost = () => {
+  const sale = 100000;
+  let pay = sale;
+  if (type === 'percent' || type === 'time') pay = sale * (1 - num('percent') / 100);
+  else if (type === 'amount') pay = Math.max(0, sale - num('amount'));
+  const fee = Math.round(pay * num('commission') / 100);
+  $('cost').innerHTML = type === 'gift' || type === 'bogo' || type === 'set'
+    ? `손님이 쿠폰으로 결제한 금액의 <b>${num('commission')}%</b>가 수수료예요. 부가세는 별도예요.`
+    : `예시: 정상가 10만 원 → 손님 결제 <b>${Math.round(pay).toLocaleString('ko-KR')}원</b>, 하나 수수료 <b>${fee.toLocaleString('ko-KR')}원</b> (부가세 별도)`;
+};
+
+const draw = () => {
+  const t = L[lang], h = headline();
+  const shop = lang === 'ko' ? v('shop_ko') : (v('shop_en') || v('shop_ko'));
+  ctx.fillStyle = '#fbfbf8'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#d23a2a'; ctx.fillRect(0, 0, W, 170);
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.font = `700 46px ${LATIN}`; ctx.fillText('HANA ROUTES', 72, 86);
+  ctx.font = `500 30px ${LATIN}`; ctx.textAlign = 'right'; ctx.fillText('COUPON', W - 72, 86); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#6a6862'; ctx.font = `500 32px ${LATIN}`; ctx.fillText(v('area'), 72, 250);
+  ctx.fillStyle = '#111'; ctx.font = `700 ${fit(shop, W - 144, 60, 36, 700, face())}px ${face()}`; ctx.fillText(shop, 72, 330);
+  if (lang !== 'ko' && v('shop_ko')) { ctx.fillStyle = '#6a6862'; ctx.font = `400 34px ${KR}`; ctx.fillText(v('shop_ko'), 72, 390); }
+  ctx.fillStyle = '#d23a2a';
+  const bigSize = fit(h.big, h.small ? W - 420 : W - 144, 210, 90, 700, face());
+  ctx.font = `700 ${bigSize}px ${face()}`; ctx.fillText(h.big, 64, 620);
+  if (h.small) { const bw = ctx.measureText(h.big).width; ctx.font = `700 ${fit(h.small, W - 150 - bw, 76, 34, 700, face())}px ${face()}`; ctx.fillText(h.small, 64 + bw + 22, 606); }
+  ctx.fillStyle = '#111'; let y = 700;
+  if (h.line) { ctx.font = `600 38px ${face()}`; y = wrap(h.line, 72, y, W - 144, 46) + 56; }
+  ctx.font = `500 34px ${face()}`;
+  const lines = [];
+  if (num('min_spend') > 0) lines.push(t.min(num('min_spend')));
+  if (v('valid_until')) lines.push(t.until(v('valid_until')));
+  lines.push(t.once);
+  for (const s of lines) { if (y > 880) break; ctx.fillText(s, 72, y); y += 50; }
+  ctx.strokeStyle = '#c9c7c1'; ctx.lineWidth = 4; ctx.setLineDash([18, 14]); ctx.beginPath(); ctx.moveTo(40, 922); ctx.lineTo(W - 40, 922); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f1efea'; ctx.beginPath(); ctx.arc(0, 922, 34, 0, Math.PI * 2); ctx.arc(W, 922, 34, 0, Math.PI * 2); ctx.fill();
+  const code = 'HR-SAMPLE-0001';
+  qrDraw('https://hana-zero.pages.dev/c/' + code, 72, 975, 350);
+  ctx.fillStyle = '#6a6862'; ctx.font = `500 30px ${face()}`; ctx.fillText(t.show, 460, 1035);
+  ctx.fillStyle = '#111'; ctx.font = `500 44px ${MONO}`; ctx.fillText(code, 460, 1110);
+  ctx.save(); ctx.translate(810, 1230); ctx.rotate(-0.21); ctx.strokeStyle = '#d23a2a'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = '#d23a2a'; ctx.textAlign = 'center'; ctx.font = `700 42px ${KR}`; ctx.fillText('하나', 0, -4); ctx.font = `700 24px ${LATIN}`; ctx.fillText('HANA', 0, 36); ctx.restore(); ctx.textAlign = 'left';
+  ctx.fillStyle = '#ece9e3'; ctx.fillRect(0, H - 130, W, 130); ctx.fillStyle = '#4a4a48'; ctx.font = `400 28px ${face()}`; wrap(t.disclose, 72, H - 76, W - 144, 36);
+  $('out').src = cv.toDataURL('image/png');
+  $('out').alt = `${shop} ${h.big} ${h.small} 쿠폰 미리보기`;
+  check(); cost();
+};
+
+$('f').addEventListener('input', draw);
+for (const b of document.querySelectorAll('[data-lang]')) b.addEventListener('click', () => { lang = b.dataset.lang; for (const x of document.querySelectorAll('[data-lang]')) x.setAttribute('aria-pressed', String(x === b)); draw(); });
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (check().length) { $('msg').textContent = '위 안내를 먼저 확인해 주세요.'; return; }
+  const data = Object.fromEntries(new FormData($('f')).entries()); data.type = type;
+  $('msg').textContent = '보내는 중…';
+  try {
+    const r = await fetch('/api/coupon-draft', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+    const j = await r.json().catch(() => ({}));
+    $('msg').textContent = r.ok && j.ok ? '확인 요청이 접수됐어요. 하나가 확인한 뒤 발행해 드릴게요.' : (j.error || '아직 접수가 열리지 않았어요. 조금 뒤에 다시 시도해 주세요.');
+  } catch { $('msg').textContent = '접수 시스템이 아직 준비 중이에요. 조금 뒤에 다시 시도해 주세요.'; }
+});
+
+Promise.all(['700 60px "Be Vietnam Pro"', '700 60px "IBM Plex Sans KR"', '500 44px "IBM Plex Mono"', '600 38px "Be Vietnam Pro"'].map(f => document.fonts.load(f))).catch(() => {}).finally(draw);
+}
+</script>
+</body>
+</html>
