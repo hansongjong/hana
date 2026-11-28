@@ -4,3 +4,4 @@ node_modules/
 wrangler.toml
 CLAUDE.md
 .claude/
+.prod.vars
